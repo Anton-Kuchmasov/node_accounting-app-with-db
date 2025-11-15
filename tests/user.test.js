@@ -1,18 +1,16 @@
 /* eslint-disable no-console */
 'use strict';
 
-const axios = require('axios');
-const https = require('https');
+const { defaults, create } = require('axios');
+const { Agent } = require('http');
+const { models } = require('../src/models/models');
+const { User } = models;
 
-const {
-  models: { User },
-} = require('../src/models/models');
 const { createServer } = require('../src/createServer');
 const { sequelize } = require('../src/db');
-const { Agent } = require('http');
 
 // this prevents `socket hang up` for Node.js 20.10+
-axios.defaults.httpAgent = new Agent({ keepAlive: false });
+defaults.httpAgent = new Agent({ keepAlive: false });
 
 describe('User', () => {
   let server;
@@ -28,9 +26,9 @@ describe('User', () => {
       console.log(err);
     }
 
-    api = axios.create({
+    api = create({
       baseURL: HOST,
-      httpsAgent: new https.Agent({
+      httpsAgent: new Agent({
         rejectUnauthorized: false,
       }),
     });
